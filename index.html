@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人體的循環系統與雙重循環｜學生互動實驗室 × 排序遊戲 × 填圖錯題診斷</title>
+  <style>
+    :root {
+      --bg:#0b1120; --card:rgba(18,26,42,0.95); --text:#f8fafc; --muted:#94a3b8;
+      --blue:#38bdf8; --green:#4ade80; --pink:#f472b6; --teal:#2dd4bf; --amber:#facc15; --red:#ff3b5c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif; background:radial-gradient(circle at 50% 0%,#172554 0%,#0b1120 68%); color:var(--text); min-height:100vh; padding-bottom:40px; }
+    header { background:rgba(10,15,28,0.96); border-bottom:1px solid rgba(255,255,255,0.12); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { font-size:1.15rem; color:#fff; }
+    header p { font-size:0.76rem; color:var(--muted); }
+    .bar { background:rgba(15,23,42,0.94); border-bottom:1px solid rgba(255,255,255,0.1); padding:9px 18px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+    .mode-switch { display:inline-flex; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .mode-btn { border:none; background:transparent; color:var(--muted); padding:7px 15px; border-radius:999px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .mode-btn.act-exp { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .mode-btn.act-ord { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .mode-btn.act-lbl { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .student-bar { display:inline-flex; gap:6px; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px 10px; }
+    .student-bar input { background:transparent; border:none; color:#fff; outline:none; font-size:0.84rem; font-weight:700; }
+    .wrap { max-width:980px; margin:18px auto; padding:0 16px; }
+    .panel { display:none; background:var(--card); border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:20px 22px; box-shadow:0 18px 50px rgba(0,0,0,0.6); }
+    .panel.active { display:block; }
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:9px; border:none; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn.primary { background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; }
+    .btn.green { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .btn.pink { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .btn.teal { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .btn.outline { background:rgba(255,255,255,0.08); color:#f8fafc; border:1px solid rgba(255,255,255,0.18); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; justify-content:center; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:12px 0; }
+    .trial-box { background:rgba(255,255,255,0.04); border:1px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px; text-align:center; }
+    .trial-box input { width:100%; background:#0b1120; border:1px solid rgba(255,255,255,0.22); border-radius:8px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center; padding:6px; margin-top:6px; }
+    .kpi { background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; text-align:center; }
+    .kpi .k-v { font-size:1.35rem; font-weight:800; margin-top:3px; color:var(--blue); }
+    .slots-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:rgba(10,15,28,0.75); border:1px dashed rgba(244,114,182,0.45); border-radius:12px; padding:12px; margin:10px 0; min-height:78px; }
+    .slot { flex:1 1 115px; min-height:62px; background:rgba(255,255,255,0.04); border:1.5px dashed rgba(148,163,184,0.4); border-radius:10px; padding:6px; text-align:center; cursor:pointer; }
+    .slot.filled { border-style:solid; border-color:var(--pink); background:rgba(236,72,153,0.15); }
+    .slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.2)!important; }
+    .slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.22)!important; }
+    .bank { display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; margin:10px 0; }
+    .chip { background:#1e293b; border:1.5px solid rgba(56,189,248,0.5); color:#fff; border-radius:9px; padding:7px 12px; font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .chip:hover { border-color:var(--amber); }
+    .feedback { padding:11px 14px; border-radius:11px; margin:10px 0; font-size:0.86rem; line-height:1.5; display:none; }
+    .feedback.show { display:block; }
+    .feedback.ok { background:rgba(34,197,94,0.16); border:1px solid var(--green); color:#dcfce7; }
+    .feedback.err { background:rgba(239,68,68,0.16); border:1px solid var(--red); color:#fee2e2; }
+    .lbl-card { background:rgba(15,23,42,0.85); border:1px solid rgba(45,212,191,0.3); border-radius:14px; padding:12px; }
+    .lbl-slot { background:rgba(15,23,42,0.92); border:1.8px dashed rgba(45,212,191,0.6); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .lbl-slot.sel { border-style:solid; border-color:var(--amber); box-shadow:0 0 10px rgba(250,204,21,0.4); }
+    .lbl-slot.filled { border-style:solid; border-color:var(--teal); background:rgba(13,148,136,0.22); }
+    .lbl-slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.22)!important; }
+    .lbl-slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.24)!important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(5,10,22,0.9); display:none; align-items:center; justify-content:center; z-index:70; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .dash { background:#0f172a; border:1px solid rgba(56,189,248,0.45); border-radius:18px; width:min(98vw,1080px); max-height:92vh; overflow-y:auto; padding:18px 20px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px; }
+    th, td { padding:7px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap; }
+    th { background:rgba(30,41,59,0.9); color:#7dd3fc; }
+    @media (max-width:760px) { .grid-5,.grid-4,.grid-2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1 id="labTitle"></h1><p id="labSub"></p></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn primary" id="openDashBtn" type="button">📊 全班統計與錯題人數看板</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="mode-switch">
+      <button class="mode-btn act-exp" data-mode="exp">📏 實驗五次登錄</button>
+      <button class="mode-btn" data-mode="order">🧠 科學路徑排序遊戲</button>
+      <button class="mode-btn" data-mode="label">🩻 8 格圖解填圖測驗</button>
+    </div>
+    <div class="student-bar">
+      <span>👤</span>
+      <input id="seatInput" style="width:66px;" placeholder="座號" maxlength="10" />
+      <input id="nameInput" style="width:108px;" placeholder="請輸入姓名" maxlength="16" />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- MODE 1: 5-Trial Experiment Logger -->
+    <section class="panel active" id="panel-exp">
+      <h2 id="expTitle" style="color:var(--green);"></h2>
+      <p id="expDesc" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+      <div class="grid-5" id="expInputs"></div>
+      <div class="grid-4">
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">五次平均</div><div class="k-v" id="expAvg" style="color:var(--green);">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">標準差 SD</div><div class="k-v" id="expSd">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">第 5 － 第 1 次</div><div class="k-v" id="expDiff">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">趨勢判讀</div><div class="k-v" id="expHint" style="font-size:0.86rem;color:var(--amber);">輸入 5 次計算</div></div>
+      </div>
+      <div class="feedback" id="expMsg"></div>
+      <div class="btn-row">
+        <button class="btn green" id="uploadExpBtn" type="button">☁️ 上傳五次數據至全班看板</button>
+        <button class="btn outline" id="fillSampleBtn" type="button">🧪 填入範例數值</button>
+        <button class="btn outline" id="clearExpBtn" type="button">🧹 清空</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: 4-Stage Ordering Game -->
+    <section class="panel" id="panel-order">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="color:var(--pink);">🧠 科學流程／路徑排序大挑戰（4 關）</h2>
+        <button class="btn outline" id="ordOpenDashBtn" type="button" style="border-color:var(--pink); color:#fbcfe8;">📊 查看全班正確率</button>
+      </div>
+      <div class="grid-4" id="ordTabs"></div>
+      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(244,114,182,0.3); border-radius:12px; padding:12px;">
+        <strong id="ordTitle" style="font-size:1rem; color:#fff;"></strong>
+        <p id="ordDesc" style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;"></p>
+        <div id="ordTrap" style="font-size:0.78rem; color:var(--amber); margin-top:4px;"></div>
+      </div>
+      <div class="slots-wrap" id="ordSlots"></div>
+      <div class="bank" id="ordBank"></div>
+      <div class="feedback" id="ordFb"></div>
+      <div class="btn-row">
+        <button class="btn pink" id="ordCheckBtn" type="button">✅ 送出本關排序檢查</button>
+        <button class="btn outline" id="ordClearBtn" type="button">🧹 清空重排</button>
+        <button class="btn green" id="ordNextBtn" type="button" style="display:none;">➡️ 下一關</button>
+        <button class="btn primary" id="ordUploadBtn" type="button" style="display:none;">☁️ 送出 4 關成績至全班看板</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: 8-Blank Labeling Quiz -->
+    <section class="panel" id="panel-label">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 id="lblMainTitle" style="color:var(--teal);"></h2>
+        <button class="btn outline" id="lblOpenDashBtn" type="button" style="border-color:var(--teal); color:#99f6e4;">🚨 查看各題錯題人數統計</button>
+      </div>
+
+      <!-- Custom Anatomical SVG Diagram of Human Heart 4 Chambers & Double Circulation (①～⑧) -->
+      <div style="background:radial-gradient(circle at 50% 45%, rgba(30,27,54,0.88) 0%, rgba(10,15,28,0.96) 76%); border:1px solid rgba(45,212,191,0.35); border-radius:14px; padding:10px; margin:12px 0;">
+        <svg viewBox="0 0 820 330" style="width:100%; height:auto; display:block;" aria-label="人體心臟四腔室與體肺循環解剖示意圖">
+          <defs>
+            <marker id="arrBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+            </marker>
+          </defs>
+
+          <!-- Top Legend -->
+          <text x="410" y="20" text-anchor="middle" fill="#fde047" font-size="13" font-weight="bold">⚠️ 面對面解剖視角：圖左側＝心臟右側（藍色缺氧血）｜圖右側＝心臟左側（紅色充氧血，左心室壁最厚！）</text>
+
+          <!-- Top Station: Lungs Capillary Bed -->
+          <rect x="305" y="34" width="210" height="34" rx="17" fill="rgba(244,114,182,0.18)" stroke="#f472b6" stroke-width="1.8"/>
+          <text x="410" y="56" text-anchor="middle" fill="#fbcfe8" font-size="13" font-weight="bold">🫁 肺泡微血管（排CO₂・吸O₂）</text>
+
+          <!-- Bottom Station: Body Tissue Capillary Bed -->
+          <rect x="295" y="286" width="230" height="34" rx="17" fill="rgba(250,204,21,0.16)" stroke="#facc15" stroke-width="1.8"/>
+          <text x="410" y="308" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="bold">🏃 全身組織微血管（給O₂・收CO₂）</text>
+
+          <!-- Heart Center Frame (4 Chambers: x=310..510, y=108..246) -->
+          <!-- Outer septum & muscular walls (Left ventricle wall visibly thicker!) -->
+          <rect x="312" y="108" width="196" height="138" rx="28" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5"/>
+          <!-- ① Right Atrium (top-left, blue) -->
+          <rect x="320" y="116" width="84" height="54" rx="14" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>
+          <text x="362" y="140" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">①</text>
+          <text x="362" y="158" text-anchor="middle" fill="#bae6fd" font-size="10.5">圖左上・收血</text>
+
+          <!-- ② Right Ventricle (bottom-left, blue, medium wall) -->
+          <rect x="320" y="178" width="84" height="60" rx="14" fill="rgba(2,132,199,0.42)" stroke="#38bdf8" stroke-width="3"/>
+          <text x="362" y="206" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">②</text>
+          <text x="362" y="224" text-anchor="middle" fill="#bae6fd" font-size="10.5">圖左下・壓去肺</text>
+
+          <!-- ③ Left Atrium (top-right, red) -->
+          <rect x="416" y="116" width="84" height="54" rx="14" fill="rgba(244,63,94,0.28)" stroke="#fb7185" stroke-width="2"/>
+          <text x="458" y="140" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">③</text>
+          <text x="458" y="158" text-anchor="middle" fill="#fecdd3" font-size="10.5">圖右上・收充氧</text>
+
+          <!-- ④ Left Ventricle (bottom-right, red, EXTRA THICK wall!) -->
+          <rect x="416" y="178" width="84" height="60" rx="14" fill="rgba(225,29,72,0.48)" stroke="#fb7185" stroke-width="7"/>
+          <text x="458" y="205" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">④</text>
+          <text x="458" y="223" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="bold">壁最厚・壓全身</text>
+
+          <!-- Internal one-way valve arrows (①->② and ③->④) -->
+          <line x1="362" y1="168" x2="362" y2="180" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrBlue)"/>
+          <line x1="458" y1="168" x2="458" y2="180" stroke="#fda4af" stroke-width="3" marker-end="url(#arrRed)"/>
+
+          <!-- ⑦ Pulmonary Artery: ② -> Lungs (Blue deoxygenated leaving right ventricle!) -->
+          <path d="M 320,206 L 236,206 L 236,52 L 300,52" fill="none" stroke="#38bdf8" stroke-width="5" marker-end="url(#arrBlue)"/>
+          <rect x="132" y="88" width="128" height="28" rx="14" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+          <text x="196" y="107" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">⑦ 離心去肺(缺氧)</text>
+
+          <!-- ⑧ Pulmonary Vein: Lungs -> ③ (Red oxygenated returning to left atrium!) -->
+          <path d="M 515,52 L 584,52 L 584,142 L 504,142" fill="none" stroke="#fb7185" stroke-width="5" marker-end="url(#arrRed)"/>
+          <rect x="560" y="88" width="128" height="28" rx="14" fill="#881337" stroke="#fb7185" stroke-width="2"/>
+          <text x="624" y="107" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">⑧ 肺回心(充氧)</text>
+
+          <!-- ⑤ Aorta: ④ -> Body Capillaries (Red oxygenated leaving left ventricle!) -->
+          <path d="M 503,208 L 656,208 L 656,303 L 530,303" fill="none" stroke="#f43f5e" stroke-width="6" marker-end="url(#arrRed)"/>
+          <rect x="598" y="238" width="136" height="28" rx="14" fill="#9f1239" stroke="#fda4af" stroke-width="2"/>
+          <text x="666" y="257" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">⑤ 離心送全身(充氧)</text>
+
+          <!-- ⑥ Vena Cava: Body Capillaries -> ① (Blue deoxygenated returning to right atrium!) -->
+          <path d="M 295,303 L 164,303 L 164,142 L 315,142" fill="none" stroke="#0284c7" stroke-width="6" marker-end="url(#arrBlue)"/>
+          <rect x="82" y="238" width="138" height="28" rx="14" fill="#075985" stroke="#7dd3fc" stroke-width="2"/>
+          <text x="151" y="257" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">⑥ 全身回心(缺氧)</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="lbl-card">
+          <strong id="lblLeftTitle" style="color:#99f6e4; display:block; margin-bottom:10px;"></strong>
+          <div id="lblLeftSlots"></div>
+        </div>
+        <div class="lbl-card">
+          <strong id="lblRightTitle" style="color:#7dd3fc; display:block; margin-bottom:10px;"></strong>
+          <div id="lblRightSlots"></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:#fde047; margin-top:6px;">🏷️ 名詞牌庫（點選標籤即可依序填入選中空格；點已填空格可收回）：</div>
+      <div class="bank" id="lblBank"></div>
+      <div class="feedback" id="lblFb"></div>
+      <div class="btn-row">
+        <button class="btn teal" id="lblCheckBtn" type="button">✅ 送出 8 格填圖批改</button>
+        <button class="btn primary" id="lblUploadBtn" type="button" style="display:none;">☁️ 送出至全班錯題人數統計</button>
+        <button class="btn outline" id="lblClearBtn" type="button">🧹 清空重填</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Unified Class Dashboard Modal -->
+  <div class="modal-bg" id="dashModal">
+    <div class="dash">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="font-size:1.15rem;">📊 全班即時統計看板（實驗趨勢 × 路徑正確率 × 填圖錯題人數）</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn outline" id="dashRefreshBtn" type="button">⟳ 同步雲端</button>
+          <button class="btn outline" id="dashDemoBtn" type="button">🧪 預覽 20 人示範數據</button>
+          <button class="btn outline" id="dashCsvBtn" type="button">📥 匯出錯題 CSV</button>
+          <button class="btn outline" id="closeDashBtn" type="button" style="border-color:var(--red); color:#ff7b93;">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start; margin-bottom:12px;" id="dashTabs">
+        <button class="btn primary" data-dt="label" type="button">🩻 填圖各題錯題人數</button>
+        <button class="btn outline" data-dt="order" type="button">🧠 排序測驗正確率</button>
+        <button class="btn outline" data-dt="exp" type="button">📏 實驗五次趨勢</button>
+      </div>
+      <div id="dashContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const UNIT_CONFIG = {"unit_id": "ch3-2-circulatory-system", "grade": "國中自然科學第一冊（七上）", "chapter": "第 3 章 生物的運輸作用｜3-2 人體的循環系統", "title": "人體的循環系統與雙重循環", "subtitle": "科技輔助自主學習四學模式公開授課完整套件", "comic_theme": "紅血球特快車：心肺大冒險", "teacher_placeholder": "____________", "class_placeholder": "七年 ____ 班", "online_urls": {"portal": "https://otterlin.github.io/circulatory-lesson-hub/", "lab": "https://otterlin.github.io/circulatory-lab/"}, "learning_objectives": ["能辨識心臟四腔室（左/右心房、左/右心室）與四條大血管（主動脈、肺動脈、肺靜脈、上下大靜脈）的連接位置、管壁厚薄與瓣膜功能。", "能正確區分動脈、靜脈、微血管的結構、血壓與流速差異，並釐清「動脈＝離心、靜脈＝回心」之定義（肺動脈流缺氧血、肺靜脈流充氧血）。", "能完整排列體循環（左出右回）與肺循環（右出左回）路徑，透過五時段運動心率恢復量測數據，將循環知識遷移至日常心肺運動保健素養。"], "misconceptions": [{"myth": "動脈流的都是充氧血，靜脈流的都是缺氧血？", "truth": "錯！動脈與靜脈是依「血流方向」定義：帶離心臟＝動脈、帶回心臟＝靜脈。因此【肺動脈】流的是缺氧血，而【肺靜脈】流的反而是充氧血！"}, {"myth": "課本解剖圖畫在左邊的心室就是左心室？", "truth": "錯！解剖圖是「面對面」觀察病人，所以圖的左側是【右心房／右心室】，圖的右側才是肌肉最厚的【左心室】與【左心房】！"}, {"myth": "微血管管徑最細，所以血液在裡面流得最快？", "truth": "錯！因為微血管分支極多、總截面積最大，流速反而是【最慢】的，讓紅血球幾乎單列通過，爭取充足時間完成氧氣與養分交換！"}], "four_learning_flow": [{"phase": "學生自學", "minutes": 5, "color": "#0284C7", "title": "特快車發車・心率預測定標", "student_action": "閱讀《紅血球特快車》四格彩漫，回顧血液四大成分與三種血管差異，測量靜息脈搏並預測運動後心率峰值與恢復時間。", "teacher_action": "以「一滴血如何在一分鐘內跑遍全身又進肺部換氣？」導入，確認學生前備知識與自學定標。"}, {"phase": "組內共學", "minutes": 18, "color": "#16A34A", "title": "五時段脈搏實測與數據上傳", "student_action": "雙人合作實測「靜坐 → 開合跳 30 秒後 → 休息 1/2/3 分鐘」5 次每分鐘脈搏數，登錄互動實驗室上傳全班看板分析心肺恢復曲線。", "teacher_action": "指導正確按壓橈動脈（手腕內側）或頸動脈測脈搏，引導思考運動時心跳加速與微血管氣體交換需求之關聯。"}, {"phase": "組間互學", "minutes": 12, "color": "#7C3AED", "title": "雙重循環路徑排序 × 8 格心臟填圖", "student_action": "挑戰 4 關「體／肺循環與靜脈注射路徑排序遊戲」及「8 格心臟與大血管解剖填圖測驗」，依錯題人數看板跨組破解迷思。", "teacher_action": "大螢幕投影全班排序正確率與「各題錯題人數長條圖」，聚焦高錯題（如左右心室顛倒、肺動脈／肺靜脈混淆）引導同儕互教。"}, {"phase": "教師導學", "minutes": 10, "color": "#D97706", "title": "高錯題收斂・心血管保健遷移", "student_action": "釐清「左出右回、右出左回」雙循環口訣，分析高油高鹽飲食造成血管硬化與高血壓風險，完成學習單反思自評。", "teacher_action": "收斂本節三大迷思（動脈/靜脈方向定義、微血管最慢交換、左心室肌壁最厚），連結規律有氧運動強健心肌。"}], "observation_dimensions": [{"title": "維度一：自主定標自學", "desc": "學生能運用漫畫情境設定個人運動心率預測，並清楚區分血管與血液基本概念。"}, {"title": "維度二：脈搏實測與共學", "desc": "雙人分工精準量測 5 個時段脈搏並上傳數據，能以曲線說明心肺恢復現象。"}, {"title": "維度三：循環路徑與錯題互學", "desc": "能運用路徑排序遊戲與心臟 8 格填圖錯題看板，主動檢核並修正左右心室與肺動靜脈迷思。"}, {"title": "維度四：健康素養遷移反思", "desc": "能將循環系統原理遷移至心血管疾病預防與有氧運動習慣並具體反思。"}], "discussion_prompts": ["學生在「實測五時段脈搏」與解讀全班恢復曲線時，展現出哪些科學探究或數據解釋證據？", "心臟解剖「左右顛倒」與「肺動脈流缺氧血」是本單元最難突破的迷思，數位填圖錯題人數看板帶來了哪些教學幫助？", "面對「手臂靜脈注射藥物經過心臟順序」這類經典會考題，路徑排序遊戲如何幫助中後段學生建立視覺鷹架？", "本節結合運動脈搏實作與數位即時診斷，時間掌控與場地動線有哪些值得推廣或調整之處？"], "experiment": {"name": "運動前後五時段心搏／脈搏速率量測（次/分）", "unit_label": "次/分", "instruction": "請雙人合作量測 5 個時段（①靜坐休息、②開合跳30秒後立刻、③休息1分鐘、④休息2分鐘、⑤休息3分鐘）之每分鐘脈搏次數（測15秒×4），觀察運動峰值與 3 分鐘後回穩速度！", "sample_values": [74, 128, 102, 86, 76], "trend_hint": "第 5 次越接近第 1 次靜息心率，代表心肺恢復能力越佳！"}, "ordering_stages": [{"id": "Q1", "shortName": "Q1 體循環路徑", "title": "關卡 1 / 4｜🌍 體循環（左出右回）：把氧氣送到全身細胞（6 步）", "desc": "充滿氧氣的鮮紅充氧血從肌肉最厚的心室強勁泵出，送往全身組織交換氣體後回到心臟！請排出正確 6 步。", "trapNote": "", "answer": ["lv", "aorta", "body_cap", "vena_cava", "ra", "rv"], "cards": [{"id": "lv", "label": "❤️ 左心室", "sub": "肌肉最厚！體循環起點"}, {"id": "aorta", "label": "🔴 主動脈", "sub": "管壁最厚，送充氧血"}, {"id": "body_cap", "label": "🔄 全身微血管", "sub": "給O₂收CO₂（變缺氧血）"}, {"id": "vena_cava", "label": "🔵 上／下大靜脈", "sub": "具瓣膜，帶缺氧血回心"}, {"id": "ra", "label": "💙 右心房", "sub": "體循環終點，收缺氧血"}, {"id": "rv", "label": "💙 右心室", "sub": "準備將血送往肺部換氣"}], "explain": "體循環口訣【左出右回】：左心室 → 主動脈 → 全身微血管（充氧血變缺氧血）→ 上下大靜脈 → 右心房（再進入右心室準備肺循環）！"}, {"id": "Q2", "shortName": "Q2 肺循環路徑", "title": "關卡 2 / 4｜🫁 肺循環（右出左回）：到肺泡補滿氧氣（6 步）", "desc": "缺氧血從心臟右側出發前往肺泡排出二氧化碳、補滿氧氣後重返心臟左側！請注意「肺動脈 vs. 肺靜脈」方向！", "trapNote": "💡 提醒：離心＝動脈、回心＝靜脈！別被血液含氧量騙了喔！", "answer": ["rv", "pul_art", "lung_cap", "pul_vein", "la", "lv"], "cards": [{"id": "rv", "label": "💙 右心室", "sub": "肺循環起點，壓出缺氧血"}, {"id": "pul_art", "label": "🔵 肺動脈", "sub": "離心！流的是【缺氧血】"}, {"id": "lung_cap", "label": "🫁 肺泡微血管", "sub": "排CO₂吸O₂（變充氧血）"}, {"id": "pul_vein", "label": "🔴 肺靜脈", "sub": "回心！流的是【充氧血】"}, {"id": "la", "label": "❤️ 左心房", "sub": "肺循環終點，收充氧血"}, {"id": "lv", "label": "❤️ 左心室", "sub": "準備強勁壓送至全身"}], "explain": "肺循環口訣【右出左回】：右心室 → 肺動脈（缺氧血）→ 肺泡微血管（換氣變充氧血）→ 肺靜脈（充氧血）→ 左心房 → 左心室！"}, {"id": "Q3", "shortName": "Q3 靜脈注射追蹤", "title": "關卡 3 / 4｜💉 經典會考題：手臂靜脈打針後，藥物最快如何抵達肺部？", "desc": "醫師從左手臂「靜脈」注射消炎藥，請排出藥物順著血流最快到達「肺泡微血管」的 5 步路徑！", "trapNote": "", "answer": ["arm_v", "sup_vc", "ra", "rv", "pul_art"], "cards": [{"id": "arm_v", "label": "💉 手臂靜脈", "sub": "藥物注入點（回心血流）"}, {"id": "sup_vc", "label": "🔵 上大靜脈", "sub": "匯入上半身靜脈血"}, {"id": "ra", "label": "💙 右心房", "sub": "心臟第一個接收站"}, {"id": "rv", "label": "💙 右心室", "sub": "經房室瓣進入右心室"}, {"id": "pul_art", "label": "🫁 肺動脈→肺微血管", "sub": "直接送抵肺部微血管"}], "explain": "靜脈注射藥物必先隨靜脈回到【上／下大靜脈 → 右心房 → 右心室 → 肺動脈 → 肺泡微血管】，因此都會先經過心臟右側！"}, {"id": "Q4", "shortName": "Q4 血管瓣膜陷阱", "title": "關卡 4 / 4｜⚠️ 陷阱比較題：心臟單向泵血與微血管交換（5 步＋1 干擾卡）", "desc": "血液為什麼只會單向流動不倒流？請從 6 張牌庫中選出正確的 5 步，避開 1 張錯誤觀念干擾卡！", "trapNote": "⚠️ 陷阱注意：牌庫有 6 張牌，其中 1 張關於「瓣膜位置」的敘述是錯的，請勿放入！", "answer": ["atria_c", "av_valve", "vent_c", "artery_go", "cap_ex"], "cards": [{"id": "atria_c", "label": "💓 心房收縮", "sub": "將血液擠向下方心室"}, {"id": "av_valve", "label": "🚪 房室瓣開啟", "sub": "防止血液倒流回心房"}, {"id": "vent_c", "label": "💪 心室強力收縮", "sub": "產生高血壓壓出血液"}, {"id": "artery_go", "label": "🔴 經動脈瓣入動脈", "sub": "高壓高速送離心臟"}, {"id": "cap_ex", "label": "🔄 微血管慢速交換", "sub": "單層細胞壁交換氣體養分"}, {"id": "trap_art_valve", "label": "🚫 動脈管壁內瓣膜防倒流", "sub": "錯誤敘述（干擾卡？）"}], "explain": "🔥 必考大陷阱：防倒流的管內瓣膜只存在於血壓較低的【靜脈內】（以及心房心室間、心室動脈交界處），【動脈管壁內部】與【微血管】都沒有瓣膜！"}], "labeling_quiz": {"title": "心臟四腔室 × 四大血管 8 格解剖填圖測驗（注意左右視角！）", "left_panel_title": "圖左側：心臟右側缺氧血路徑（①② ＋ ⑥⑦）", "right_panel_title": "圖右側：心臟左側充氧血路徑（③④ ＋ ⑤⑧）", "class7_prompt": "由右心室出發、流【缺氧血】去肺的血管 ⑦ ➔", "class8_prompt": "由肺回到左心房、流【充氧血】的血管 ⑧ ➔", "items": [{"idx": 0, "num": "①", "id": "ra", "label": "右心房", "short": "①右心房", "hint": "圖左上方・收全身缺氧血", "group": "心臟右側(缺氧)"}, {"idx": 1, "num": "②", "id": "rv", "label": "右心室", "short": "②右心室", "hint": "圖左下方・送缺氧血去肺", "group": "心臟右側(缺氧)"}, {"idx": 2, "num": "③", "id": "la", "label": "左心房", "short": "③左心房", "hint": "圖右上方・收肺部充氧血", "group": "心臟左側(充氧)"}, {"idx": 3, "num": "④", "id": "lv", "label": "左心室", "short": "④左心室", "hint": "圖右下方・肌肉壁最厚！", "group": "心臟左側(充氧)"}, {"idx": 4, "num": "⑤", "id": "aorta", "label": "主動脈", "short": "⑤主動脈", "hint": "接左心室・送充氧血全身", "group": "大血管(充氧)"}, {"idx": 5, "num": "⑥", "id": "vena_cava", "label": "上下大靜脈", "short": "⑥大靜脈", "hint": "接右心房・帶全身缺氧血", "group": "大血管(缺氧)"}, {"idx": 6, "num": "⑦", "id": "pul_artery", "label": "肺動脈", "short": "⑦肺動脈", "hint": "接右心室・離心流缺氧血", "group": "肺循環血管"}, {"idx": 7, "num": "⑧", "id": "pul_vein", "label": "肺靜脈", "short": "⑧肺靜脈", "hint": "接左心房・回心流充氧血", "group": "肺循環血管"}]}, "worksheet_missions": [{"badge": "MISSION 01｜自學定標", "title": "紅血球特快車情報站：血管與血液超級比一比", "comic_dialogue": "「歡迎搭乘紅血球特快車！發車前先確認三條高速公路（血管）和四位車組員（血球）的分工吧！」", "prompt": "1. 三種血管比較：血壓最大、管壁最厚的是【 ________ 】；流速最慢、僅一層細胞厚負責物質交換的是【 ________ 】；管內具有防倒流瓣膜的是【 ________ 】。\n2. 血液成分配對：運氧氣【 紅血球 】、殺菌免疫【 ________ 】、凝血止血【 ________ 】、運養分與CO₂【 ________ 】。", "lines": 2, "answer_key": "1. 動脈、微血管、靜脈。\n2. 白血球、血小板、血漿。"}, {"badge": "MISSION 02｜共學實測", "title": "運動前後五時段脈搏曲線大實測", "comic_dialogue": "「雙人搭檔開始計時！量測靜坐與開合跳 30 秒後的脈搏變化，看看你的心臟馬達有多強！」", "prompt": "①靜坐：____　②跳完立刻：____　③休1分：____　④休2分：____　⑤休3分：____（次/分）\n1. 為什麼劇烈運動後心跳會明顯加快？請從「細胞呼吸與氧氣需求」說明：", "lines": 2, "answer_key": "運動時肌肉細胞呼吸作用旺盛，需大量氧氣與葡萄糖並產生大量二氧化碳，因此心臟加速收縮提高血液循環速度以加速氣體交換。"}, {"badge": "MISSION 03｜互學診斷", "title": "破解會考大魔王：體循環 vs. 肺循環與靜脈注射", "comic_dialogue": "「注意！解剖圖的左右跟我們剛好相反！而且肺動脈裡居然流著缺氧血？快完成線上排序與 8 格填圖！」", "prompt": "1. 填寫雙重循環起終點：體循環【 ________ 】出發 ➔ 回到【 ________ 】；肺循環【 ________ 】出發 ➔ 回到【 ________ 】。\n2. 判斷是非：( ) 動脈內一定流充氧血；( ) 靜脈是將血液帶回心臟的血管。", "lines": 2, "answer_key": "1. 體循環：左心室 → 右心房；肺循環：右心室 → 左心房。\n2. (✕) 肺動脈流缺氧血；(◯) 靜脈一律帶血回心。"}, {"badge": "MISSION 04｜素養遷移", "title": "終極魔王題：高油炸雞血管塞車 vs. 有氧強心行動", "comic_dialogue": "「如果天天炸雞配珍奶又久坐不動，血管高速公路就會堆積脂肪變窄塞車喔！」", "prompt": "1. 若冠狀動脈（供應心肌氧氣的血管）因脂肪堆積阻塞，會造成心肌缺氧引發心肌梗塞。為什麼平時多做有氧運動能降低靜息心率並保護心臟？\n2. 我的「一週強健心肺行動宣言」：", "lines": 2, "answer_key": "1. 規律有氧運動能強化左心室心肌收縮力，使每次心搏輸出量增加，平時不需跳那麼快就能供應全身足夠氧氣。\n2. 具體寫出每週運動、少油炸高鹽、多喝水等實踐即可。"}], "slides": [{"title": "3-2 人體的循環系統與雙重循環", "subtitle": "國中自然科學第一冊｜科技輔助自主學習四學模式", "bullets": ["單元核心：心臟四腔室 × 三種血管 × 血液成分 × 體／肺雙重循環", "四學流程：學生自學 → 組內共學 → 組間互學 → 教師導學", "課堂數位工具：五時段脈搏實驗室、4 關路徑排序、8 格心臟填圖錯題看板"], "callout": "🚆 紅血球特快車發車！一滴血 60 秒內如何完成心肺大冒險？"}, {"title": "今日學習目標與自學定標", "subtitle": "先預測、再實測脈搏、用數位錯題看板破解三大會考迷思", "bullets": ["能區分動脈、靜脈與微血管的結構、血壓與流速差異", "能正確標示心臟四腔室與四大血管位置（克服左右視角迷思）", "能流暢追蹤體循環（左出右回）、肺循環（右出左回）與靜脈注射路徑"], "callout": "📝 請在學習單 MISSION 01 先完成血管與血液成分情報核對！"}, {"title": "血液的四大黃金車組員", "subtitle": "血漿（55%）＋ 血球（45%）：各司其職的運輸團隊", "bullets": ["血漿（淡黃色液體）：90% 為水，負責運輸養分、廢物、激素、抗體與大部分二氧化碳", "紅血球（最多、無核雙凹圓盤）：含血紅素負責攜帶氧氣（O₂）", "白血球（最大、有核、數量最少）：變形穿出微血管吞噬病原體、產生抗體", "血小板（最小、無核碎片）：傷口破裂時促進血液凝固止血"], "callout": "🔬 複習提問：發炎感染時，驗血報告中哪一種血球數量會明顯暴增？（白血球）"}, {"title": "三種血管超級比一比", "subtitle": "關鍵鐵律：依「血流方向」命名，不是依含氧量！", "bullets": ["動脈（離心）：管壁最厚、彈性最佳、血壓最大、流速最快（手腕測脈搏即為動脈搏動）", "靜脈（回心）：管壁較薄、血壓最小、管腔較大且【具有瓣膜】防止血液倒流（抽血處）", "微血管（交換站）：管壁僅一層細胞厚、管徑最細、流速【最慢】，是物質交換唯一場所"], "callout": "⚠️ 迷思破解：微血管總截面積最大，所以流速最慢，才來得及交換 O₂ 與養分！"}, {"title": "心臟四腔室與瓣膜構造（注意左右！）", "subtitle": "上房下室、左右相反、左心室肌壁最厚！", "bullets": ["面對面視角：圖左側＝右心房（上）、右心室（下）；圖右側＝左心房（上）、左心室（下）", "房室連接規律：心房一律接【靜脈】收血；心室一律接【動脈】壓血出去", "肌肉厚度：左心室（壓血到全身）＞ 右心室（壓血到肺）＞ 心房", "心音「撲通」聲：其實是【瓣膜關閉】防止血液倒流所發出的震動聲！"], "callout": "❤️ 口訣必背：「上房接靜脈、下室接動脈；左厚壓全身、右薄送肺部」！"}, {"title": "雙重循環核心：體循環 vs. 肺循環", "subtitle": "左出右回送全身 × 右出左回進肺換氣", "bullets": ["體循環（左出右回）：左心室 → 主動脈 → 全身微血管（充氧變缺氧）→ 上下大靜脈 → 右心房", "肺循環（右出左回）：右心室 → 肺動脈（缺氧血！）→ 肺泡微血管（缺氧變充氧）→ 肺靜脈（充氧血！）→ 左心房", "記憶絕招：心臟左半部全充氧（鮮紅）、右半部全缺氧（暗紅）！"], "callout": "🔥 會考必考：唯一流「缺氧血」的動脈＝肺動脈；唯一流「充氧血」的靜脈＝肺靜脈！"}, {"title": "組內共學：運動前後五時段脈搏實測", "subtitle": "用雙手感受心臟馬達如何配合細胞需氧量動態調速", "bullets": ["步驟：測靜坐脈搏（15秒×4）→ 原地開合跳 30 秒 → 立刻與休息 1、2、3 分鐘各測一次", "登入互動實驗室輸入 5 次數值並點選「☁️ 上傳五次數據」", "觀察全班平均峰值與第 5 次（休息 3 分鐘後）是否順利回到靜息基準"], "callout": "💓 提問：每次脈搏跳動次數，其實就等於心臟的「心搏次數」嗎？（是！）"}, {"title": "組間互學一：4 關循環路徑排序大挑戰", "subtitle": "把抽象的血流方向變成看得見的闖關排序！", "bullets": ["Q1 體循環（左出右回）｜Q2 肺循環（右出左回，注意肺動脈／肺靜脈）", "Q3 會考必考：手臂靜脈注射藥物最快如何到達肺泡微血管？", "Q4 血管瓣膜陷阱題：避開錯誤的「動脈管壁內瓣膜」干擾卡！"], "callout": "🎮 切換至「🧠 科學路徑排序遊戲」，挑戰全班 4 關滿分！"}, {"title": "組間互學二：8 格心臟與大血管解剖填圖", "subtitle": "即時統計各題錯題人數，精準揪出左右顛倒迷思！", "bullets": ["對照高清心臟向量圖標示 ①右心房 ②右心室 ③左心房 ④左心室 ⑤主動脈 ⑥大靜脈 ⑦肺動脈 ⑧肺靜脈", "送出批改後，看板立即列出「錯題人數由高到低」長條圖與答錯名單", "全班一起針對紅字高錯題演練「面對面左右手比對法」！"], "callout": "🩻 切換至「🩻 8 格圖解填圖測驗」，看看哪條大血管最容易填錯！"}, {"title": "實戰應用：魚尾鰭血液流動顯微觀察", "subtitle": "如何在複式顯微鏡下分辨小動脈、微血管與小靜脈？", "bullets": ["依「血流分支／匯集方向」判斷（不受顯微鏡上下左右顛倒影響！）：", "由主幹【分支】成細管 ➔ 小動脈；由細管【匯集】成主幹 ➔ 小靜脈", "僅容紅血球單列慢速通過 ➔ 微血管（魚尾鰭透明易觀察）"], "callout": "🔬 考試秘訣：顯微鏡像會顛倒，但「分支＝動脈、匯集＝靜脈」永遠不變！"}, {"title": "生活素養遷移：守護心血管高速公路", "subtitle": "高油高鹽造成血管硬化阻塞 vs. 規律有氧強化心肌", "bullets": ["長期高油高糖高鹽飲食 → 動脈管壁堆積脂肪、彈性變差、血壓飆升（高血壓／動脈硬化）", "規律有氧運動（慢跑、跳繩、游泳）→ 左心室心肌更有力、靜息心率更低、心肺恢復更快", "日常多喝水降低血液黏稠度，遠離菸害保護血管內皮"], "callout": "🏃 素養行動：在學習單 MISSION 04 寫下你的一週強健心肺宣言！"}, {"title": "課堂總結與課後線上議課", "subtitle": "自主學習四學檢核：數據＋路徑＋解剖＋素養全到位", "bullets": ["今日成就：完成五時段脈搏實測、4 關雙循環路徑排序與 8 格心臟解剖填圖", "請完成學習單背面「特務自評檢核」並與夥伴互簽", "感謝觀課師長蒞臨指導，敬請掃描公開授課入口網 QR Code 填寫線上議課建議！"], "callout": "🌟 紅血球特快車圓滿抵達終點！感謝全班投入與師長指導！"}]};
+    const STORAGE_API = 'srl_gas_api_url_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_EXP = 'srl_loc_exp_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_ORD = 'srl_loc_ord_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_LBL = 'srl_loc_lbl_' + (UNIT_CONFIG.unit_id || 'default');
+
+    let gasApiUrl = '';
+    let cloudData = { experiment:{records:[]}, pathway:{records:[]}, labeling:{records:[]} };
+    let dashTab = 'label';
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const shuffle = a => { const x = a.slice(); for (let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; };
+    const getLoc = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(_) { return []; } };
+    const saveLoc = (k, rec) => { const l = getLoc(k); l.unshift(rec); localStorage.setItem(k, JSON.stringify(l.slice(0, 100))); };
+
+    // Init Header & Mode Switch
+    document.getElementById('labTitle').textContent = `⚡ ${UNIT_CONFIG.title}｜互動實驗室`;
+    document.getElementById('labSub').textContent = `${UNIT_CONFIG.grade} • ${UNIT_CONFIG.chapter}`;
+    function setMode(m) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn' + (b.dataset.mode === m ? (m==='exp'?' act-exp':(m==='order'?' act-ord':' act-lbl')) : '');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${m}`));
+    }
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    // --- MODE 1: Experiment ---
+    const expCfg = UNIT_CONFIG.experiment || { name:'實驗登錄', unit_label:'', instruction:'', sample_values:[10,9,8,7,6], trend_hint:'' };
+    document.getElementById('expTitle').textContent = `📏 ${expCfg.name}`;
+    document.getElementById('expDesc').textContent = expCfg.instruction;
+    document.getElementById('expInputs').innerHTML = [0,1,2,3,4].map(i => `<div class="trial-box"><label style="font-size:0.8rem;color:#bbf7d0;">第 ${i+1} 次 (${esc(expCfg.unit_label)})</label><input type="number" step="any" id="ev-${i}" placeholder="數值" /></div>`).join('');
+    const evInputs = [0,1,2,3,4].map(i => document.getElementById(`ev-${i}`));
+    function recalcExp() {
+      const vs = evInputs.map(el => parseFloat(el.value));
+      if (vs.every(v => !isNaN(v))) {
+        const avg = vs.reduce((a,b)=>a+b,0)/5;
+        const sd = Math.sqrt(vs.reduce((a,v)=>a+Math.pow(v-avg,2),0)/5);
+        const diff = vs[4] - vs[0];
+        document.getElementById('expAvg').textContent = `${avg.toFixed(1)} ${expCfg.unit_label}`;
+        document.getElementById('expSd').textContent = `±${sd.toFixed(1)}`;
+        document.getElementById('expDiff').textContent = `${diff>0?'+':''}${diff.toFixed(1)}`;
+        document.getElementById('expHint').textContent = expCfg.trend_hint || '已計算完成';
+      }
+    }
+    evInputs.forEach(el => el.addEventListener('input', recalcExp));
+    document.getElementById('fillSampleBtn').addEventListener('click', () => { (expCfg.sample_values||[240,225,212,200,190]).forEach((v,i)=>{ evInputs[i].value = v; }); recalcExp(); });
+    document.getElementById('clearExpBtn').addEventListener('click', () => { evInputs.forEach(e=>e.value=''); document.getElementById('expAvg').textContent='--'; });
+    document.getElementById('uploadExpBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const times = evInputs.map(el => parseFloat(el.value));
+      const msg = document.getElementById('expMsg');
+      if (!name || times.some(isNaN)) { msg.className='feedback err show'; msg.textContent='⚠️ 請填妥姓名與全部 5 次數值！'; return; }
+      const avg = Number((times.reduce((a,b)=>a+b,0)/5).toFixed(1)), diff51 = Number((times[4]-times[0]).toFixed(1));
+      const rec = { seat, name, modeLabel: expCfg.name, times, avg, diff51 };
+      saveLoc(LKEY_EXP, rec);
+      if (gasApiUrl) {
+        try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ ...rec, mode:'experiment' }) }); } catch(_) {}
+      }
+      msg.className='feedback ok show'; msg.textContent=`✅ ${name} 的五次實驗數據（平均 ${avg} ${expCfg.unit_label}）已送出！`;
+    });
+
+    // --- MODE 2: Ordering Game (4 Stages) ---
+    const STAGES = UNIT_CONFIG.ordering_stages || [];
+    let ordIdx = 0, ordBanks = STAGES.map(s => shuffle(s.cards)), ordPlaced = STAGES.map(s => new Array(s.answer.length).fill(null));
+    let ordChecked = STAGES.map(() => false), ordFirst = STAGES.map(() => null), ordStart = Date.now();
+    function renderOrder() {
+      const st = STAGES[ordIdx]; if (!st) return;
+      const cmap = Object.fromEntries(st.cards.map(c => [c.id, c]));
+      document.getElementById('ordTabs').innerHTML = STAGES.map((s,i) => {
+        const icon = ordFirst[i]===true?'✅':(ordFirst[i]===false?'❌':(i===ordIdx?'🔵':'⚪'));
+        return `<button class="btn ${i===ordIdx?'pink':'outline'}" data-os="${i}" type="button" style="justify-content:space-between;"><span>${esc(s.shortName)}</span><span>${icon}</span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-os]').forEach(b => b.addEventListener('click', () => { ordIdx = Number(b.dataset.os); renderOrder(); }));
+      document.getElementById('ordTitle').textContent = st.title;
+      document.getElementById('ordDesc').textContent = st.desc;
+      document.getElementById('ordTrap').textContent = st.trapNote || '';
+      const pl = ordPlaced[ordIdx], chk = ordChecked[ordIdx];
+      document.getElementById('ordSlots').innerHTML = pl.map((cid, i) => {
+        const c = cid ? cmap[cid] : null;
+        const cls = 'slot' + (c?' filled':'') + (chk?(cid===st.answer[i]?' ok':' err'):'');
+        return `${i>0?'<span style="color:var(--pink);font-weight:900;">➔</span>':''}<div class="${cls}" data-rm="${i}"><div style="font-size:0.7rem;color:var(--muted);">步驟 ${i+1}</div><div style="font-weight:800;font-size:0.84rem;">${c?esc(c.label):'點下方卡片'}</div></div>`;
+      }).join('');
+      document.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => { pl[Number(el.dataset.rm)] = null; ordChecked[ordIdx] = false; renderOrder(); }));
+      const used = new Set(pl.filter(Boolean));
+      document.getElementById('ordBank').innerHTML = ordBanks[ordIdx].filter(c => !used.has(c.id)).map(c =>
+        `<button class="chip" data-add="${c.id}" type="button">${esc(c.label)}<div style="font-size:0.7rem;color:var(--muted);">${esc(c.sub||'')}</div></button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">卡片已全部填入空格！</span>';
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const ei = pl.indexOf(null); if (ei >= 0) { pl[ei] = b.dataset.add; ordChecked[ordIdx] = false; renderOrder(); }
+      }));
+      const fb = document.getElementById('ordFb');
+      if (chk) {
+        const ok = pl.every((id, i) => id === st.answer[i]);
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+        fb.innerHTML = (ok ? '<strong>🎉 本關排序完全正確！</strong> ' : '<strong>❌ 部分順序有誤！</strong> ') + `<br/>💡 解析：${esc(st.explain)}`;
+      } else fb.className = 'feedback';
+      document.getElementById('ordNextBtn').style.display = (chk && ordIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+      document.getElementById('ordUploadBtn').style.display = ordFirst.every(v => v !== null) ? 'inline-flex' : 'none';
+    }
+    document.getElementById('ordCheckBtn').addEventListener('click', () => {
+      const st = STAGES[ordIdx], pl = ordPlaced[ordIdx];
+      if (pl.some(v => v === null)) { const fb=document.getElementById('ordFb'); fb.className='feedback show err'; fb.textContent='⚠️ 請將全部空格排滿再送出檢查！'; return; }
+      const ok = pl.every((id, i) => id === st.answer[i]);
+      ordChecked[ordIdx] = true;
+      if (ordFirst[ordIdx] === null) ordFirst[ordIdx] = ok;
+      renderOrder();
+    });
+    document.getElementById('ordClearBtn').addEventListener('click', () => { ordPlaced[ordIdx] = new Array(STAGES[ordIdx].answer.length).fill(null); ordChecked[ordIdx] = false; renderOrder(); });
+    document.getElementById('ordNextBtn').addEventListener('click', () => { if (ordIdx < STAGES.length - 1) { ordIdx++; renderOrder(); } });
+    document.getElementById('ordUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('ordFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = ordFirst.map(Boolean), cc = results.filter(Boolean).length, acc = Math.round((cc / STAGES.length) * 100);
+      const mis = STAGES.filter((_,i)=>!results[i]).map(s=>s.shortName).join('、') || '✨ 全對';
+      const rec = { seat, name, results, correctCount: cc, accuracy: acc, durationSec: Math.floor((Date.now()-ordStart)/1000), misconception: mis };
+      saveLoc(LKEY_ORD, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'pathway', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的排序測驗（${cc}/${STAGES.length} 題正確，${acc}%）已送出至全班看板！`;
+    });
+
+    // --- MODE 3: 8-Blank Labeling Quiz (With Wrong-Count Analytics) ---
+    const LCFG = UNIT_CONFIG.labeling_quiz || { title:'8 格填圖測驗', items:[] };
+    const LITEMS = LCFG.items || [];
+    const LMAP = Object.fromEntries(LITEMS.map(it => [it.id, it]));
+    let lblBank = shuffle(LITEMS), lblPlaced = new Array(LITEMS.length).fill(null), lblSel = 0, lblChecked = false, lblFirst = null, lblStart = Date.now();
+    document.getElementById('lblMainTitle').textContent = `🩻 ${LCFG.title}`;
+    document.getElementById('lblLeftTitle').textContent = LCFG.left_panel_title || '區塊一（①～③ ＋ ⑦）';
+    document.getElementById('lblRightTitle').textContent = LCFG.right_panel_title || '區塊二（④～⑥ ＋ ⑧）';
+
+    function renderLabelQuiz() {
+      const makeSlotHtml = idx => {
+        const it = LITEMS[idx]; if (!it) return '';
+        const pid = lblPlaced[idx], pObj = pid ? LMAP[pid] : null;
+        const ok = lblChecked && pid === it.id, err = lblChecked && pid !== it.id;
+        const cls = 'lbl-slot' + (pObj?' filled':'') + (idx===lblSel&&!lblChecked?' sel':'') + (ok?' ok':'') + (err?' err':'');
+        return `<div class="${cls}" data-ls="${idx}"><div><strong style="color:#5eead4;">${esc(it.num)}</strong> <span style="font-size:0.76rem;color:var(--muted);">(${esc(it.hint)})</span></div><div style="text-align:right;"><strong style="color:#fff;">${pObj?esc(pObj.label):'點擊填入'}</strong>${err?`<div style="font-size:0.7rem;color:#fde047;">正解：${esc(it.label)}</div>`:''}</div></div>`;
+      };
+      document.getElementById('lblLeftSlots').innerHTML = [0,1,2,6].map(makeSlotHtml).join('');
+      document.getElementById('lblRightSlots').innerHTML = [3,4,5,7].map(makeSlotHtml).join('');
+      document.querySelectorAll('[data-ls]').forEach(el => el.addEventListener('click', () => {
+        const i = Number(el.dataset.ls);
+        if (lblPlaced[i]) { lblPlaced[i] = null; lblSel = i; lblChecked = false; } else { lblSel = i; }
+        renderLabelQuiz();
+      }));
+      const used = new Set(lblPlaced.filter(Boolean));
+      document.getElementById('lblBank').innerHTML = lblBank.filter(it => !used.has(it.id)).map(it =>
+        `<button class="chip" data-lc="${it.id}" type="button">${esc(it.label)}</button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">全部 8 張標籤已填入，請點「✅ 送出 8 格填圖批改」！</span>';
+      document.querySelectorAll('[data-lc]').forEach(b => b.addEventListener('click', () => {
+        const target = (lblSel >= 0 && !lblPlaced[lblSel]) ? lblSel : lblPlaced.indexOf(null);
+        if (target >= 0) { lblPlaced[target] = b.dataset.lc; lblChecked = false; const nx = lblPlaced.indexOf(null); lblSel = nx >= 0 ? nx : -1; renderLabelQuiz(); }
+      }));
+    }
+    document.getElementById('lblCheckBtn').addEventListener('click', () => {
+      const fb = document.getElementById('lblFb');
+      if (lblPlaced.some(v => v === null)) { fb.className='feedback show err'; fb.textContent='⚠️ 請將全部 8 格填完再批改！'; return; }
+      lblChecked = true;
+      const res = LITEMS.map((it, i) => lblPlaced[i] === it.id);
+      if (!lblFirst) lblFirst = res;
+      const cc = res.filter(Boolean).length, wc = res.length - cc;
+      const missed = LITEMS.filter((_,i)=>!res[i]).map(it=>it.short).join('、');
+      fb.className = 'feedback show ' + (wc === 0 ? 'ok' : 'err');
+      fb.innerHTML = wc === 0 ? '<strong>🎉 全部 8 格完全正確（100 分）！</strong> 請點擊送出匯入全班看板！' : `<strong>📋 批改完成：答對 ${cc}/8 格，錯 ${wc} 題（${esc(missed)}）</strong>，紅框處已顯示正確答案！`;
+      document.getElementById('lblUploadBtn').style.display = 'inline-flex';
+      renderLabelQuiz();
+    });
+    document.getElementById('lblClearBtn').addEventListener('click', () => { lblPlaced.fill(null); lblSel=0; lblChecked=false; lblFirst=null; document.getElementById('lblFb').className='feedback'; document.getElementById('lblUploadBtn').style.display='none'; renderLabelQuiz(); });
+    document.getElementById('lblUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('lblFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = lblFirst.slice(0, 8), cc = results.filter(Boolean).length, wc = 8 - cc, score = Number(((cc/8)*100).toFixed(1));
+      const wrongSummary = wc ? '錯：' + LITEMS.filter((_,i)=>!results[i]).map(it=>it.short).join('、') : '✨ 8格全對';
+      const rec = { seat, name, results, correctCount: cc, wrongCount: wc, score, durationSec: Math.floor((Date.now()-lblStart)/1000), wrongSummary };
+      saveLoc(LKEY_LBL, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'labeling', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的填圖成績（答對 ${cc}/8、錯 ${wc} 題）已計入全班錯題人數統計！`;
+    });
+
+    // --- Unified Class Dashboard Modal ---
+    async function syncCloud() {
+      if (!gasApiUrl) { renderDash(); return; }
+      try {
+        const sep = gasApiUrl.includes('?') ? '&' : '?';
+        const d = await (await fetch(`${gasApiUrl}${sep}type=admin_summary&_t=${Date.now()}`, { redirect:'follow' })).json();
+        if (d.ok) cloudData = d;
+      } catch(_) {}
+      renderDash();
+    }
+    const getList = (key, locKey) => (cloudData[key] && cloudData[key].records && cloudData[key].records.length) ? cloudData[key].records : getLoc(locKey);
+    function renderDash() {
+      document.querySelectorAll('#dashTabs button').forEach(b => b.className = 'btn ' + (b.dataset.dt===dashTab?'primary':'outline'));
+      const box = document.getElementById('dashContent');
+      if (dashTab === 'label') {
+        const list = getList('labeling', LKEY_LBL), n = list.length;
+        const wc = [0,0,0,0,0,0,0,0], wNames = [[],[],[],[],[],[],[],[]];
+        list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok){ wc[i]++; wNames[i].push(r.name); } }));
+        const ranked = LITEMS.map((it,i)=>({ it, w:wc[i], pct:n?Math.round((wc[i]/n)*100):0, names:wNames[i] })).sort((a,b)=>b.w-a.w);
+        box.innerHTML = `<div class="grid-4"><div class="kpi"><div>作答人數</div><div class="k-v" style="color:var(--teal);">${n} 人</div></div><div class="kpi"><div>平均得分</div><div class="k-v" style="color:var(--green);">${n?(list.reduce((a,r)=>a+Number(r.score||0),0)/n).toFixed(1):'--'} 分</div></div><div class="kpi"><div>🚨 錯題最多</div><div class="k-v" style="color:#ff7b93;font-size:1rem;">${ranked[0]&&ranked[0].w>0?`${ranked[0].it.short}(錯${ranked[0].w}人)`:'無錯題'}</div></div><div class="kpi"><div>8 格全對</div><div class="k-v">${list.filter(r=>r.wrongCount===0).length} 人</div></div></div>` +
+          `<div class="grid-2">${ranked.map(x=>`<div style="background:rgba(30,41,59,0.85);border-left:4px solid ${x.pct>=30?'#ff3b5c':(x.pct>=15?'#facc15':'#4ade80')};border-radius:9px;padding:8px 10px;font-size:0.82rem;"><div style="display:flex;justify-content:space-between;"><strong>${esc(x.it.short)}</strong><strong>錯 ${x.w} 人 (${x.pct}%)</strong></div><div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">答錯名單：${x.names.length?esc(x.names.join('、')):'全員答對！'}</div></div>`).join('')}</div>` +
+          (n ? `<table><thead><tr><th>座號</th><th>姓名</th>${LITEMS.map(it=>`<th>${it.num}</th>`).join('')}<th>錯題數</th><th>得分</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).slice(0,8).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:#ff7b93;font-weight:800;">錯${r.wrongCount}題</td><td>${r.score}</td></tr>`).join('')}</tbody></table>` : '');
+      } else if (dashTab === 'order') {
+        const list = getList('pathway', LKEY_ORD), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th>${STAGES.map(s=>`<th>${esc(s.shortName)}</th>`).join('')}<th>正確率</th><th>診斷</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:var(--pink);font-weight:800;">${r.accuracy}%</td><td>${esc(r.misconception)}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無排序測驗紀錄，可點上方「🧪 預覽 20 人示範數據」。</p>';
+      } else {
+        const list = getList('experiment', LKEY_EXP), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th><th>第1次</th><th>第2次</th><th>第3次</th><th>第4次</th><th>第5次</th><th>平均</th><th>第5-第1</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.times||[]).map(t=>`<td>${t}</td>`).join('')}<td style="color:var(--green);font-weight:800;">${r.avg}</td><td>${r.diff51}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無實驗數據。</p>';
+      }
+    }
+
+    function openDash(t) { dashTab = t || dashTab; document.getElementById('dashModal').classList.add('open'); syncCloud(); }
+    document.getElementById('openDashBtn').addEventListener('click', () => openDash());
+    document.getElementById('ordOpenDashBtn').addEventListener('click', () => openDash('order'));
+    document.getElementById('lblOpenDashBtn').addEventListener('click', () => openDash('label'));
+    document.getElementById('closeDashBtn').addEventListener('click', () => document.getElementById('dashModal').classList.remove('open'));
+    document.querySelectorAll('#dashTabs button').forEach(b => b.addEventListener('click', () => { dashTab = b.dataset.dt; renderDash(); }));
+    document.getElementById('dashRefreshBtn').addEventListener('click', syncCloud);
+    document.getElementById('dashDemoBtn').addEventListener('click', () => {
+      const names = ['陳品睿','林宥廷','黃語彤','張子軒','李品妍','王冠宇','吳思妤','劉承翰','蔡宜臻','楊柏翰','許芷晴','鄭宇辰','謝心語','郭秉宸','曾詠晴','洪楷翔','邱沛珊','周彥廷','徐子晴','孫浩宇'];
+      cloudData.labeling.records = names.map((nm,i)=>{ const r=[i%10!==0,i%7!==1,i%5!==2,i%4!==0,i%3!==1,i%3!==2,i%4!==1,i%4!==1]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, wrongCount:8-cc, score:Number(((cc/8)*100).toFixed(1)) }; });
+      cloudData.pathway.records = names.map((nm,i)=>{ const r=[i%6!==0,i%8!==1,i%4!==2,i%3!==0]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, accuracy:Math.round((cc/4)*100), misconception:cc===4?'✨全對':'部分順序有誤' }; });
+      cloudData.experiment.records = names.map((nm,i)=>{ const sv=expCfg.sample_values||[240,225,212,200,190]; const ts=sv.map(v=>Math.round(v+(i%5)*6)); const avg=Number((ts.reduce((a,b)=>a+b,0)/5).toFixed(1)); return { seat:`${i+1}號`, name:nm, times:ts, avg, diff51:ts[4]-ts[0] }; });
+      renderDash();
+    });
+    document.getElementById('dashCsvBtn').addEventListener('click', () => {
+      const list = getList('labeling', LKEY_LBL); if (!list.length) return;
+      const wc = [0,0,0,0,0,0,0,0]; list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok) wc[i]++; }));
+      const rows = ['題號部位,錯題人數,錯誤率(%)', ...LITEMS.map((it,i)=>`${it.short},${wc[i]},${((wc[i]/list.length)*100).toFixed(1)}%`), '', '座號,姓名,錯題數,得分', ...list.map(r=>`${r.seat},${r.name},${r.wrongCount},${r.score}`)];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'})); a.download = `${UNIT_CONFIG.title}_錯題人數統計.csv`; a.click();
+    });
+
+    // Boot
+    const ps = new URLSearchParams(window.location.search);
+    if (ps.get('api') && ps.get('api').startsWith('https://script.google.com/')) { gasApiUrl = ps.get('api').trim(); localStorage.setItem(STORAGE_API, gasApiUrl); }
+    else gasApiUrl = (localStorage.getItem(STORAGE_API) || '').trim();
+    renderOrder(); renderLabelQuiz();
+    if (['exp','order','label'].includes(ps.get('mode'))) setMode(ps.get('mode'));
+  </script>
+</body>
+</html>
